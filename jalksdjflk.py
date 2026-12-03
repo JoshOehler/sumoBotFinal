@@ -59,7 +59,7 @@ last_buttons = 0
 joystick_center_x = 511
 joystick_center_y = 497
 
-commands = [0x01,0x02,0x03,0x04]
+commands = [0x01,0x02,0x03,0x04, 0x05]
 device_addr = 0x01
 
 
@@ -98,6 +98,9 @@ def handle_button_press(button):
     elif button == BUTTON_Y:
         transmitter.transmit(device_addr, commands[3])
         print("Transmitted command for BUTTON_Y")
+    elif button == BUTTON_START:
+        print("BUTTON_START pressed")
+        transmitter.transmit(device_addr, commands[4])
 
     print("Button", button, "is", "pressed" if led_states[button] else "released")
 
