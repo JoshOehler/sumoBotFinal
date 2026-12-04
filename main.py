@@ -5,7 +5,7 @@ from machine import Pin, PWM
 from ir_rx.nec import NEC_8                
 from ir_rx.print_error import print_error   
 
-USE_IR_RECEIVER = False
+USE_IR_RECEIVER = True
 
 ticks = 0
 
@@ -18,19 +18,19 @@ else:
 def ir_callback(data, addr, _):
     print(f"Received NEC command! Data: 0x{data:02X}, Addr: 0x{addr:02X}")
     if data == 0x01:
-        motors_forward()
+        motors_turn_right()
         print("command 1 received")
         pass
     elif data == 0x02:
-        motors_stop()
+        motors_reverse()
         print("command 2 received")
         pass
     elif data == 0x03:
-        motors_turn_left()
+        motors_forward()
         print("command 3 received")
         pass
     elif data == 0x04:
-        motors_turn_right()
+        motors_turn_left()
         print("command 4 received")
         pass
     elif data == 0x05:
@@ -57,13 +57,13 @@ def buttonB_callback(pin):
 def buttonC_callback(pin):
     #configure what we want buttons
     print("Button C pressed")
-    motors_turn_left()
+    motors_reverse()
     pass
 
 def buttonD_callback(pin):
     #configure what we want buttons
     print("Button D pressed")
-    motors_turn_right()
+    motors_turn_left()
     pass
 
 # Setup the IR receiver
@@ -97,7 +97,7 @@ ain2_en.duty_u16(0)         # start OFF
 
 ain2_en_2.duty_u16(0)       # start OFF
 
-pwm = min(max(int(2**16 * abs(1)), 0), 65535)
+pwm = min(max(int(2**16 * abs(.25)), 0), 65535)
 
 def motors_forward():
     print("Motor Foward") 
@@ -123,10 +123,10 @@ def motors_stop():
 def motors_turn_left():
     print("Motor turn left")
 
-    ain1_ph.low()
-    ain2_en.duty_u16(0)
+    ain1_ph.high()
+    ain2_en.duty_u16(pwm)
 
-    ain1_ph_2.low()
+    ain1_ph_2.high()
     ain2_en_2.duty_u16(pwm)
 
 def motors_turn_right():
@@ -136,7 +136,15 @@ def motors_turn_right():
     ain2_en.duty_u16(pwm)
 
     ain1_ph_2.low()
-    ain2_en_2.duty_u16(0)
+    ain2_en_2.duty_u16(pwm)
+
+def motors_reverse():
+    print("motor reverse")
+    ain1_ph.low()
+    ain2_en.duty_u16(pwm)  
+
+    ain1_ph_2.high()
+    ain2_en_2.duty_u16(pwm) 
 
 
 userLed = Pin(3, Pin.OUT)
