@@ -19,27 +19,32 @@ def ir_callback(data, addr, _):
     print(f"Received NEC command! Data: 0x{data:02X}, Addr: 0x{addr:02X}")
     if data == 0x01:
         motors_turn_right()
+        userLed.low()
         print("command 1 received")
         pass
     elif data == 0x02:
         motors_reverse()
+        userLed.low()
         print("command 2 received")
         pass
     elif data == 0x03:
         motors_forward()
+        userLed.low()
         print("command 3 received")
         pass
     elif data == 0x04:
         motors_turn_left()
+        userLed.low()
         print("command 4 received")
         pass
     elif data == 0x05:
         motors_stop()
         print("emergency stop command received")
+        userLed.low()
         pass
     else:
         print("Unknown command received.")
-        userLed.toggle()
+        userLed.high()
         
 
 def buttonA_callback(pin):
@@ -153,8 +158,4 @@ while True:
     if USE_IR_RECEIVER:
         pass
 
-    ticks += 1
-    if ticks > 10000:
-        ticks = 0
-        userLed.toggle()
 
